@@ -1,0 +1,91 @@
+{% extends "home.html" %} {% block content %}
+<h2>Student Records <span class="badge text-bg-primary">{{ total }}</span></h2>
+<form class="row g-2 my-2">
+  <div class="col-md-5">
+    <input
+      class="form-control"
+      name="q"
+      value="{{ q }}"
+      placeholder="Search by name or USN"
+    />
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="department">
+      <option value="">All Departments</option>
+      {% for d in depts %}
+      <option {% if d="" ="dept" %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="semester">
+      <option value="">All Semesters</option>
+      {% for i in range(1,9) %}
+      <option value="{{ i }}" {% if i|string="" ="sem" %}selected{% endif %}>
+        Sem {{ i }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-flex gap-2">
+    <button class="btn btn-primary flex-fill">Apply</button>
+    <a class="btn btn-secondary" href="{{ url_for('view') }}">Reset</a>
+  </div>
+</form>
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <tr>
+        <th>USN</th>
+        <th>Name</th>
+        <th>Dept</th>
+        <th>Sem</th>
+        <th>Email</th>
+        <th>Phone</th>
+        {% if session.role == 'admin' %}
+        <th>Actions</th>
+        {% endif %}
+      </tr>
+      {% for s in rows %}
+      <tr>
+        <td>{{ s.usn }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.department }}</td>
+        <td>{{ s.semester }}</td>
+        <td>{{ s.email }}</td>
+        <td>{{ s.phone }}</td>
+        {% if session.role == 'admin' %}
+        <td class="text-nowrap">
+          <a
+            class="btn btn-sm btn-warning"
+            href="{{ url_for('update', sid=s.id) }}"
+            >Edit</a
+          >
+          <a
+            class="btn btn-sm btn-danger"
+            href="{{ url_for('delete', sid=s.id) }}"
+            >Delete</a
+          >
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="text-center">No records found.</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  <ul class="pagination justify-content-center flex-wrap mb-0">
+    {% for p in range(1, pages + 1) %}
+    <li class="page-item {% if p == page %}active{% endif %}">
+      <a
+        class="page-link"
+        href="{{ url_for('view', page=p, q=q, department=dept, semester=sem) }}"
+        >{{ p }}</a
+      >
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

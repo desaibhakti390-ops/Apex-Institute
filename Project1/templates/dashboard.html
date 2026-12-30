@@ -1,0 +1,47 @@
+{% extends "home.html" %} {% block content %}
+<h2>Analytics Dashboard</h2>
+<div class="row g-3 mb-4">
+  {% for label, value in [('Total Students', total), ('Active Departments',
+  dept_data|select|list|length), ('Active Semesters',
+  sem_data|select|list|length)] %}
+  <div class="col-md-4">
+    <div class="card lift p-4 text-center">
+      <div class="display-5 fw-bold text-primary count" data-n="{{ value }}">
+        0
+      </div>
+      {{ label }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <h5>Department Distribution</h5>
+      <canvas id="dept"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-3">
+      <h5>Semester-wise Students</h5>
+      <canvas id="sem"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  Chart.defaults.color = '#cbd5e1';
+  new Chart(document.getElementById('dept'), {type: 'doughnut',
+    data: {labels: {{ depts|tojson }}, datasets: [{data: {{ dept_data|tojson }},
+      backgroundColor: ['#0d6efd','#6f42c1','#20c997','#ffc107','#dc3545','#0dcaf0']}]}});
+  new Chart(document.getElementById('sem'), {type: 'bar',
+    data: {labels: [1,2,3,4,5,6,7,8].map(i => 'Sem ' + i),
+      datasets: [{label: 'Students', data: {{ sem_data|tojson }}, backgroundColor: '#3d8bfd', borderRadius: 8}]},
+    options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+  document.querySelectorAll('.count').forEach(el => {
+    let i = 0; const n = +el.dataset.n;
+    const t = setInterval(() => { el.textContent = i; if (i++ >= n) clearInterval(t); }, 600 / (n + 1));
+  });
+</script>
+{% endblock %}

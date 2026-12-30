@@ -1,0 +1,16 @@
+{% extends "home.html" %} {% block content %}
+<div
+  class="card border-danger p-4 mx-auto text-center mt-5"
+  style="max-width: 480px"
+>
+  <h3 class="text-danger">Confirm Deletion</h3>
+  <p>
+    Delete <strong>{{ s.name }}</strong> ({{ s.usn }})? This cannot be undone.
+  </p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}" />
+    <button class="btn btn-danger">Yes, Delete</button>
+    <a class="btn btn-secondary" href="{{ url_for('view') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

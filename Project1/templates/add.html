@@ -1,0 +1,25 @@
+{% extends "home.html" %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:600px">
+ <h3>{% block heading %}Add Student{% endblock %}</h3>
+ <form method="post">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  {% for key, label, type in [('usn','USN','text'), ('name','Full Name','text'),
+                              ('email','Email','email'), ('phone','Phone','tel')] %}
+  <label class="form-label mt-2">{{ label }}</label>
+  <input class="form-control" type="{{ type }}" name="{{ key }}" value="{{ s[key] }}" required
+   {% if key == 'phone' %}pattern="[0-9]{10}" title="10 digits"{% endif %}>
+  {% endfor %}
+  <label class="form-label mt-2">Department</label>
+  <select class="form-select" name="department" required>
+   {% for d in depts %}<option {% if d == s['department'] %}selected{% endif %}>{{ d }}</option>{% endfor %}
+  </select>
+  <label class="form-label mt-2">Semester</label>
+  <select class="form-select" name="semester" required>
+   {% for i in range(1,9) %}<option {% if i|string == s['semester']|string %}selected{% endif %}>{{ i }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-primary mt-3">{% block button %}Add Student{% endblock %}</button>
+  <a class="btn btn-secondary mt-3" href="{{ url_for('view') }}">Cancel</a>
+ </form>
+</div>
+{% endblock %}
